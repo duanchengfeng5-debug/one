@@ -143,4 +143,27 @@ End-to-end synthetic smoke run (real stage1_nrf52832_denoise.py with exact pure-
   PASS: save_results (.pth, ablation_report.json with allow_nan=False, ppg_bandpass_50hz.h) verified.
 Note: Full 53-subject PhysioNet BIDMC 1.0.0 training, matplotlib plotting (`plot_sample`), and native SciPy/WFDB execution remain to be run on Google Colab T4 GPU (or a local Python env with scipy/matplotlib/wfdb installed).
 
-ALL LOCAL VERIFICATION CHECKS PASSED.
+[5] Google Colab T4 GPU full 53-subject BIDMC 1.0.0 run & artifact verification
+------------------------------------------------------------------------
+Timestamp (local): 2026-12-14 00:30 (source archive: stage1_nrf52832_results.zip -> 01_stage1_nrf52832_denoise/stage1_results/)
+Dataset          : BIDMC 1.0.0 PLETH (all 53 subjects: 01-40 dev, 41-44 val, 01-44 final train, 45-53 test) + synthetic physical artifacts
+Config           : fs=50 Hz, win=256, stride=128, seed=2026, test_seed=idx+10000, scale=0.13643855, eval=FP32
+Selected epochs  : 1ch=7, 3ch=11, 4ch=7 (selected strictly on subjects 41-44, refit on 01-44)
+Test windows     : n=1,629 (HR valid/common = 1629/1629 across all 5 groups)
+
+| Group | Params | INT8 Peak RAM (KiB, NN) | HR MAE (BPM) | Pearson r | 1st-Deriv r | Waveform L1 | SNR Gain (dB) | HR valid/common |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Raw Noisy PPG | 0 | 0.00 | 11.475 | 0.849 | 0.842 | 0.847 | 0.000 | 1629/1629 |
+| Fixed Dual-Ref Causal NLMS | 0 | 0.00 | 9.662 | 0.904 | 0.886 | 0.854 | +1.661 | 1629/1629 |
+| Single-Ch NanoUNet | 10910 | 10.25 | 5.473 | 0.950 | 0.937 | 0.750 | +2.934 | 1629/1629 |
+| 3-Ch NanoMultimodalUNet | 10944 | 10.75 | 4.254 | 0.980 | 0.967 | 0.447 | +6.905 | 1629/1629 |
+| Two-Stage Cascade (NLMS -> 4-Ch NanoMultimodalUNet) | 10961 | 11.00 | 4.313 | 0.979 | 0.965 | 0.430 | +7.022 | 1629/1629 |
+
+Artifact validation (local PyTorch 2.7.1 + NumPy 1.23.4):
+  PASS: v2_cascade_nano_unet_50hz.pth (83,131 B) -> in_channels=4, fs=50, win=256, epoch=7, smoke=False, trainable params=10961, all finite, strict load_state_dict & forward (2,1,256) OK
+  PASS: ppg_bandpass_50hz.h (572 B) -> 4 stages x 5 finite float32 CMSIS-DSP DF2T coefficients verified
+  PASS: ablation_report.json (2,728 B) -> valid JSON, 5 groups, 1629/1629 HR valid
+  PASS: test_sample_0.png (361,728 B) -> visual check confirmed multimodal pressure-attenuation recovery, seamless center-crop join at 2.56 s, and reduced right-edge drift near 5.0 s
+Remaining scope: INT8 PTQ/QAT quantization accuracy check, .tflite/CMSIS-NN export, and on-board nRF52832 .map/runtime measurement.
+
+ALL LOCAL & COLAB STAGE-1 VERIFICATION CHECKS PASSED.
