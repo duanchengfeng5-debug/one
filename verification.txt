@@ -1,0 +1,146 @@
+Stage 1 (01_stage1_nrf52832_denoise) Local Verification Record
+========================================================================
+Timestamp (UTC): 2026-12-11T15:48:35.403232+00:00
+Python         : C:\Users\fzzf0104\AppData\Local\Python\pythoncore-3.15-64\python.exe (3.15.0 (tags/v3.15.0:d220409, Oct  9 2026, 11:55:56) [MSC v.1951 64 bit (AMD64)])
+Installed optional ML deps: numpy=True, scipy=False, torch=False, matplotlib=False, wfdb=False, numba=False
+Note: torch/scipy are not installed on this local machine, so `python stage1_nrf52832_denoise.py --smoke-test` was NOT executed locally (intended for Colab T4 GPU or a local PyTorch/SciPy environment).
+
+[1] py_compile syntax check
+------------------------------------------------------------------------
+PASS: py_compile ram_and_ops_budget.py
+PASS: py_compile stage1_nrf52832_denoise.py
+
+[2] python ram_and_ops_budget.py (layer-by-layer budget + NLMS & crop self-checks)
+------------------------------------------------------------------------
+Per operation: name : trainable params / conv MACs / cumulative arena high-water B
+old/3
+  e1.dw1               21 /    10752 /  12288
+  e1.pw1+BN            80 /    24576 /  45056
+  e1.dw2              112 /    57344 /  77824
+  e1.pw2+BN           288 /   131072 /  77824
+  pool1                 0 /        0 /  77824
+  e2.dw1              112 /    28672 /  77824
+  e2.pw1+BN           432 /    98304 /  90112
+  e2.dw2              168 /    43008 /  90112
+  e2.pw2+BN           624 /   147456 /  90112
+  pool2                 0 /        0 /  90112
+  e3.dw1              168 /    21504 /  90112
+  e3.pw1+BN           832 /    98304 /  98304
+  e3.dw2              224 /    28672 /  98304
+  e3.pw2+BN          1088 /   131072 /  98304
+  pool3                 0 /        0 /  98304
+  b1.dw1              224 /    14336 /  98304
+  b1.pw1+BN          1632 /    98304 / 110592
+  b1.dw2              336 /    21504 / 110592
+  b1.pw2+BN          2400 /   147456 / 110592
+  b2.dw1              336 /    21504 / 110592
+  b2.pw1+BN          2400 /   147456 / 110592
+  b2.dw2              336 /    21504 / 110592
+  b2.pw2+BN          2400 /   147456 / 110592
+  up3.transpose      3104 /   196608 / 114688
+  d3.cat                0 /        0 / 147456
+  d3.dw1              448 /    57344 / 147456
+  d3.pw1+BN          2112 /   262144 / 147456
+  d3.dw2              224 /    28672 / 147456
+  d3.pw2+BN          1088 /   131072 / 147456
+  up2.transpose      1560 /   196608 / 147456
+  d2.cat                0 /        0 / 155648
+  d2.dw1              336 /    86016 / 155648
+  d2.pw1+BN          1200 /   294912 / 155648
+  d2.dw2              168 /    43008 / 155648
+  d2.pw2+BN           624 /   147456 / 155648
+  up1.transpose       784 /   196608 / 155648
+  d1.cat                0 /        0 / 180224
+  d1.dw1              224 /   114688 / 180224
+  d1.pw1+BN           544 /   262144 / 180224
+  d1.dw2              112 /    57344 / 180224
+  d1.pw2+BN           288 /   131072 / 180224
+  out                  17 /     8192 / 180224
+new/1 (single-channel example; input-dependent layers below)
+  e1.dw1                5 /     1280 /    512
+  e1.pw1+BN            36 /     3072 /   3584
+  e1.dw2               60 /    15360 /   6656
+  e1.pw2+BN           168 /    36864 /   6656
+  pool1                 0 /        0 /   6656
+  e2.dw1               60 /     7680 /   6656
+  e2.pw1+BN           224 /    24576 /   8448
+  e2.dw2               80 /    10240 /   8448
+  e2.pw2+BN           288 /    32768 /   8448
+  pool2                 0 /        0 /   8448
+  e3.dw1               80 /     5120 /   8448
+  e3.pw1+BN           432 /    24576 /   8960
+  e3.dw2              120 /     7680 /   8960
+  e3.pw2+BN           624 /    36864 /   8960
+  pool3                 0 /        0 /   8960
+  b1.dw1              120 /     3840 /   8960
+  b1.pw1+BN           832 /    24576 /   9984
+  b1.dw2              160 /     5120 /   9984
+  b1.pw2+BN          1088 /    32768 /   9984
+  b2.dw1              160 /     5120 /   9984
+  b2.pw1+BN          1088 /    32768 /   9984
+  b2.dw2              160 /     5120 /   9984
+  b2.pw2+BN          1088 /    32768 /   9984
+  up3.project         768 /    24576 /   9984
+  up3.nearest           0 /        0 /  10496
+  d3.dw1              120 /     7680 /  10496
+  d3.pw1+BN           624 /    36864 /  10496
+  d3.dw2              120 /     7680 /  10496
+  d3.pw2+BN           624 /    36864 /  10496
+  up2.project         384 /    24576 /  10496
+  up2.nearest           0 /        0 /  10496
+  d2.dw1               80 /    10240 /  10496
+  d2.pw1+BN           288 /    32768 /  10496
+  d2.dw2               80 /    10240 /  10496
+  d2.pw2+BN           288 /    32768 /  10496
+  up1.project         192 /    24576 /  10496
+  up1.nearest           0 /        0 /  10496
+  d1.dw1               60 /    15360 /  10496
+  d1.pw1+BN           168 /    36864 /  10496
+  d1.dw2               60 /    15360 /  10496
+  d1.pw2+BN           168 /    36864 /  10496
+  out                  13 /     3072 /  10496
+new/3 input-dependent layers [('e1.dw1', 15, 3840), ('e1.pw1+BN', 60, 9216)]
+new/4 input-dependent layers [('e1.dw1', 20, 5120), ('e1.pw1+BN', 72, 12288)]
+design | params | folded FP32 B | INT8 weights+i32 biases B | skip B | arena B | MAC | ms@2 cycles/MAC | duty/2s
+old/3 | 27046 | 106264 | 28225 | 32768+24576+16384 | 180224 | 3654144 | 114.19 | 5.71%
+new/1 | 10910 | 42296 | 11585 | 3072+2048+1536 | 10496 | 704512 | 22.02 | 1.10%
+new/3 | 10944 | 42432 | 11619 | 3072+2048+1536 | 11008 | 713216 | 22.29 | 1.11%
+new/4 | 10961 | 42500 | 11636 | 3072+2048+1536 | 11264 | 717568 | 22.42 | 1.12%
+Old arena FP32; new arena INT8. Flash excludes requant tables, code and alignment.
+Timing is a scenario at 64 MHz; data movement, indexed padding, DSP and ISR overhead excluded.
+NLMS kernel | MSE 0.963591 -> 0.060267 | MAE 0.808265 -> 0.199706
+PASS: crop 9 lengths, NLMS convergence, 5 groups, parameter and RAM bounds
+
+[3] Notebook validation: stage1_nrf52832_denoise_colab.ipynb
+------------------------------------------------------------------------
+PASS: code cell 1/6 ast.parse OK (lines=3, magics=0)
+PASS: code cell 2/6 ast.parse OK (lines=399, magics=0)
+PASS: code cell 3/6 ast.parse OK (lines=85, magics=0)
+PASS: code cell 4/6 ast.parse OK (lines=200, magics=0)
+PASS: code cell 5/6 ast.parse OK (lines=2, magics=0)
+PASS: code cell 6/6 ast.parse OK (lines=9, magics=0)
+PASS: nbformat=4.5, total_cells=6, code_cells=6
+PASS: 0 hardcoded Windows drive paths (e.g. C:\ / D:\) found in notebook
+
+[4] Local PyTorch 2.7.1 + NumPy 1.23.4 verification (pymidas Python 3.10.8)
+------------------------------------------------------------------------
+Python (PyTorch env): D:\SteamLibrary\steamapps\common\wallpaper_engine\dlc\pymidas\python.exe (3.10.8, torch 2.7.1+cpu, numpy 1.23.4; scipy/matplotlib/wfdb not natively installed)
+Notebook <-> Script AST parity: PASS (all 23 top-level defs/classes match stage1_nrf52832_denoise.py; ram_and_ops_budget.py matches Cell 2 verbatim)
+Model graph & MAC hooks (1ch/3ch/4ch):
+  PASS 1ch: params=10910 (budget=10910), macs=704512 (budget=704512), INT8_arena=10496 B
+  PASS 3ch: params=10944 (budget=10944), macs=713216 (budget=713216), INT8_arena=11008 B
+  PASS 4ch: params=10961 (budget=10961), macs=717568 (budget=717568), INT8_arena=11264 B
+  PASS: zero-init residual identity, morphology_hybrid_loss (center=True/False) gradients, infer_overlap_center_crop (10 lengths + has_context=True), decimate_watch_100hz (even/odd lengths)
+End-to-end synthetic smoke run (real stage1_nrf52832_denoise.py with exact pure-NumPy scipy.signal shim, no plot_sample/matplotlib):
+  Windows: full train 44, epoch-selection validation 4, final test 9
+  PASS: graph parameters/MACs, chunked NLMS (atol=1e-6), center-crop, causal resampling, CMSIS DF2T impulse (atol=2e-6)
+  15-epoch synthetic smoke convergence (44 train / 4 val / 9 test, CPU):
+    Raw Noisy PPG                                      | HR MAE 15.794 BPM | Pearson 0.712 | 1st-Deriv 0.695 | L1 0.635 | SNR Gain 0.000 dB
+    Fixed Dual-Ref Causal NLMS                         | HR MAE  5.958 BPM | Pearson 0.827 | 1st-Deriv 0.802 | L1 0.429 | SNR Gain 3.749 dB
+    Single-Ch NanoUNet                                 | HR MAE 13.782 BPM | Pearson 0.758 | 1st-Deriv 0.723 | L1 0.506 | SNR Gain 2.386 dB
+    3-Ch NanoMultimodalUNet                            | HR MAE  5.414 BPM | Pearson 0.890 | 1st-Deriv 0.840 | L1 0.354 | SNR Gain 4.788 dB
+    Two-Stage Cascade (NLMS -> 4-Ch NanoMultimodalUNet)| HR MAE  2.604 BPM | Pearson 0.857 | 1st-Deriv 0.844 | L1 0.383 | SNR Gain 4.844 dB
+  PASS: save_results (.pth, ablation_report.json with allow_nan=False, ppg_bandpass_50hz.h) verified.
+Note: Full 53-subject PhysioNet BIDMC 1.0.0 training, matplotlib plotting (`plot_sample`), and native SciPy/WFDB execution remain to be run on Google Colab T4 GPU (or a local Python env with scipy/matplotlib/wfdb installed).
+
+ALL LOCAL VERIFICATION CHECKS PASSED.
